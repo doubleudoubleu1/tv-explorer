@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TV-Explorer
 
-## Getting Started
+Erstes Next.js-Projekt (App Router): dateibasiertes Routing + eine eigene JSON-API
+im selben Projekt. Datenquelle: die kostenlose TVMaze-API (kein API-Key nötig).
 
-First, run the development server:
+## Starten
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Danach im Browser: `http://localhost:3000` (wird auf 3001 ausgewichen, falls
+3000 bereits belegt ist — die Nummer steht in der Terminal-Zeile).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routen
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route       | Datei                     | Was sie liefert                                    |
+| ----------- | ------------------------- | ---------------------------------------------------- |
+| `/`         | `app/page.tsx`            | Startseite mit Links                                 |
+| `/shows`    | `app/shows/page.tsx`      | Serien-Liste (Karten-Grid) von der TVMaze-API        |
+| `/shows/[id]` | `app/shows/[id]/page.tsx` | Serie im Detail (Bild, Genres, Premiered, Rating)  |
+| `/api/shows` | `app/api/shows/route.ts` | JSON-API: alle Serienneamen der ersten Seite        |
 
-## Learn More
+Der gemeinsame Rahmen (Header über `{children}`) liegt in `app/layout.tsx`.
 
-To learn more about Next.js, take a look at the following resources:
+## Konzepte
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Ordner = Route, Datei = Endpoint**: `app/shows/page.tsx` macht `/shows`
+  erreichbar; eckige Klammern (`[id]`) machen ein Segment dynamisch.
+- **Server Components laden Daten per `await fetch`** — kein `useEffect`,
+  kein Loading-State; der Browser bekommt fertiges HTML.
+- **`params` ist ein Promise** (App Router): `const { id } = await params`.
+- **`page.tsx` = HTML-Seite, `route.ts` = API-Endpoint** — nie gemischt.
+- **`export const instant = false`** auf den Daten-Routen: Next 16 startet mit
+  Cache Components; diese Routen laden Live-Daten und dürfen deshalb blocken
+  (sonst verweigert der Build das Prerendering).
