@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 type Show = {
   id: number;
@@ -20,19 +21,9 @@ export default async function ShowDetail({
   const { id } = await params;
   const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
 
+  // notFound() rendert app/shows/[id]/not-found.tsx (Bonus-Aufgabe)
   if (!res.ok) {
-    return (
-      <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
-        <h1 className="text-2xl font-semibold">Serie nicht gefunden</h1>
-        <p>
-          Für die ID <code className="font-mono">{id}</code> gibt es keine
-          Serie (HTTP {res.status}).
-        </p>
-        <Link href="/shows" className="underline">
-          Zurück zur Liste
-        </Link>
-      </main>
-    );
+    notFound();
   }
 
   const show: Show = await res.json();
