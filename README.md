@@ -19,10 +19,12 @@ Danach im Browser: `http://localhost:3000` (wird auf 3001 ausgewichen, falls
 | ----------- | ------------------------- | ---------------------------------------------------- |
 | `/`         | `app/page.tsx`            | Startseite mit Links                                 |
 | `/shows`    | `app/shows/page.tsx`      | Serien-Liste (Karten-Grid) von der TVMaze-API        |
+| `/shows/watchlist` | `app/shows/watchlist/page.tsx` | Watchlist (RAM-Speicher), sub-geteilt via `app/shows/layout.tsx` |
 | `/shows/[id]` | `app/shows/[id]/page.tsx` | Serie im Detail (Bild, Genres, Premiered, Rating)  |
 | `/api/shows` | `app/api/shows/route.ts` | JSON-API: alle Serienneamen der ersten Seite        |
 
-Der gemeinsame Rahmen (Header über `{children}`) liegt in `app/layout.tsx`.
+Der gemeinsame Rahmen (Header über `{children}`) liegt in `app/layout.tsx`;
+die Sub-Navigation (All · Watchlist) in `app/shows/layout.tsx`.
 
 ## Konzepte
 
@@ -35,3 +37,16 @@ Der gemeinsame Rahmen (Header über `{children}`) liegt in `app/layout.tsx`.
 - **`export const instant = false`** auf den Daten-Routen: Next 16 startet mit
   Cache Components; diese Routen laden Live-Daten und dürfen deshalb blocken
   (sonst verweigert der Build das Prerendering).
+- **Server vs. Client**: Default ist Server Component. `"use client"` (z. B.
+  `LikeButton.tsx`) nur dort, wo `useState`/`onClick` braucht wird — und
+  möglich klein halten (eine Insel pro Karte, Rest server-gerendert).
+- **Server Actions** (`app/shows/actions.ts`, `"use server"`): Mutation direkt
+  aus dem Formular (`<form action={addToWatchlist.bind(null, show.name)}>`),
+  ohne eigene API-Route; `revalidatePath("/shows")` rendert die Seite frisch.
+- **RAM-Speicher** (`watchlist-store.ts`) ist flüchtig: Nach Server-Neustart
+  oder Hot-Reload ist die Watchlist wieder leer (echte Persistenz folgt später).
+- **Spezielle Dateien im app/-Ordner**: `layout.tsx` (bleibt beim Navigieren
+  stehen), `loading.tsx` (Suspense-Fallback der Route), `not-found.tsx`
+  (wird via `notFound()` aus `next/navigation` getriggert).
+- **Konkrete Route vor dynamischer**: `/shows/watchlist` matcht die konkrete
+  Datei, nicht `/shows/[id]`.
