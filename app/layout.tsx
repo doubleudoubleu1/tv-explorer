@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -24,8 +25,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="border-b p-4 font-semibold">
-          📺 My TV Explorer
+        <header className="flex items-center gap-4 border-b p-4 font-semibold">
+          <span>📺 My TV Explorer</span>
+          {/* Test: <a> macht Full-Page-Reload, <Link> navigiert clientseitig */}
+          <nav className="flex items-center gap-3 text-sm font-normal">
+            <Link href="/">Home</Link>
+            {" · "}
+            <a href="/shows">Shows (a — testweise)</a>
+          </nav>
         </header>
         {children}
       </body>
