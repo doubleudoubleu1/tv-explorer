@@ -18,10 +18,11 @@ Danach im Browser: `http://localhost:3000` (wird auf 3001 ausgewichen, falls
 | Route       | Datei                     | Was sie liefert                                    |
 | ----------- | ------------------------- | ---------------------------------------------------- |
 | `/`         | `app/page.tsx`            | Startseite mit Links                                 |
-| `/shows`    | `app/shows/page.tsx`      | Serien-Liste (Karten-Grid) von der TVMaze-API        |
+| `/shows`    | `app/shows/page.tsx`      | Serien-Liste (Karten-Grid); mit `?q=` echte Suche     |
 | `/shows/watchlist` | `app/shows/watchlist/page.tsx` | Watchlist (RAM-Speicher), sub-geteilt via `app/shows/layout.tsx` |
 | `/shows/[id]` | `app/shows/[id]/page.tsx` | Serie im Detail (Bild, Genres, Premiered, Rating)  |
 | `/api/shows` | `app/api/shows/route.ts` | JSON-API: alle Serienneamen der ersten Seite        |
+| `/api/random` | `app/api/random/route.ts` | JSON-API: eine zufällige Serien-ID (für RandomButton) |
 
 Der gemeinsame Rahmen (Header über `{children}`) liegt in `app/layout.tsx`;
 die Sub-Navigation (All · Watchlist) in `app/shows/layout.tsx`.
@@ -50,3 +51,17 @@ die Sub-Navigation (All · Watchlist) in `app/shows/layout.tsx`.
   (wird via `notFound()` aus `next/navigation` getriggert).
 - **Konkrete Route vor dynamischer**: `/shows/watchlist` matcht die konkrete
   Datei, nicht `/shows/[id]`.
+- **Navigation**: interne Links immer `<Link>` (clientseitig, kein Full-Reload
+  wie bei `<a>`); `usePathname()` (`NavLink.tsx`) hebt den aktiven Link hervor;
+  `useRouter().push(...)` (`RandomButton.tsx`) navigiert aus dem Code.
+  Alle drei Hooks sind **Client-only** (`"use client"`) und kommen aus
+  `next/navigation` — nicht aus `next/router` (alter Pages-Router).
+- **Routen-Parameter in zwei Sorten**: Pfad-Parameter (`[id]` → welche Seite)
+  und Query-Parameter (`?q=` → Zustand wie Suche/Filter). Beides gehört in die
+  URL, nicht in lokalen State — der Suchzustand ist dann teilbar und übersteht
+  Reloads. `searchParams` ist ein **Promise** → `await`; der Such-Endpoint
+  liefert `[{ score, show }]` → wir brauchen `d.show`. `useSearchParams()`
+  im Client (`Search.tsx`) liefert ein URLSearchParams-Objekt → `.get("q")`;
+  Suchbegriffe mit Leerzeichen werden per `encodeURIComponent` gesichert.
+  Bonus: `router.replace()` statt `push()` — der Zurück-Button füllt sich
+  nicht mit jedem Tastenschlag.
