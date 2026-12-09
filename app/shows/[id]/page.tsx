@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ParamId from "./ParamId";
 
 type Show = {
   id: number;
@@ -41,6 +42,9 @@ export default async function ShowDetail({
         Premiered: {show.premiered ?? "—"} · Rating:{" "}
         {show.rating.average ?? "—"}
       </p>
+      {/* Bonus: dieselbe ID clientseitig über useParams() sehen —
+          die Server-Seite bekommt sie über den params-Prop */}
+      <ParamId />
       <Link href="/shows" className="underline">
         Zurück zur Liste
       </Link>
