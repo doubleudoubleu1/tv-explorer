@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { addToWatchlist } from "./actions";
 import LikeButton from "./LikeButton";
+import Search from "./Search";
 import { likes, watchlist } from "./watchlist-store";
 
 type Show = {
@@ -12,12 +13,36 @@ type Show = {
 // Live-Daten von TVMaze: diese Route darf blocken (kein Prerender-Zwang)
 export const instant = false;
 
-export default async function ShowsPage() {
-  const res = await fetch("https://api.tvmaze.com/shows?page=0");
-  const shows: Show[] = await res.json();
+export default async function ShowsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams; // ?q=breaking — searchParams ist ein Promise -> await
+
+  let shows: Show[];
+  if (q) {
+    // Such-Endpoint: liefert [{ score, show }, ...] — wir brauchen d.show
+    const res = await fetch(
+      `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`
+    );
+    const data: { show: Show }[] = await res.json();
+    shows = data.map((d) => d.show);
+  } else {
+    const res = await fetch("https://api.tvmaze.com/shows?page=0");
+    shows = ((await res.json()) as Show[]).slice(0, 24);
+  }
 
   return (
     <>
+      <div className="flex items-center gap-3 px-6 pt-6">
+        <Search />
+        {q && (
+          <p className="text-sm text-neutral-600">
+            Suche: „{q}“ — {shows.length} Treffer
+          </p>
+        )}
+      </div>
       <ul className="grid grid-cols-2 gap-4 p-6 md:grid-cols-4">
         {shows.slice(0, 24).map((show) => (
           <li key={show.id} className="flex flex-col gap-2 rounded border p-3">
