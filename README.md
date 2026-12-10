@@ -65,3 +65,32 @@ die Sub-Navigation (All · Watchlist) in `app/shows/layout.tsx`.
   Suchbegriffe mit Leerzeichen werden per `encodeURIComponent` gesichert.
   Bonus: `router.replace()` statt `push()` — der Zurück-Button füllt sich
   nicht mit jedem Tastenschlag.
+
+## Boundaries: Laden & Fehler (Aufgabe 4.4)
+
+Drei „Grenzen" einer Route — Laden, Fehler, Nicht-found — werden über
+dateibasierte Special Files bzw. React-Principle abgebildet:
+
+- **Laden, Weg A (`<Suspense>` von Hand)**: Die Datenbeschaffung der
+  `/shows`-Liste liegt in einer eigenen async Server Component
+  (`app/shows/ShowList.tsx`, mit künstlicher 2-s-Verzögerung über ein
+  `setTimeout`-Promise). `app/shows/page.tsx` bettet sie in
+  `<Suspense fallback={...}>` ein: Navbar + Suchfeld + Fallback-Karten
+  streamen sofort, die Liste folgt wenn sie fertig ist.
+- **Laden, Weg B (`loading.tsx`)**: gleiche Mechanik, aber Next verdrahtet
+  den Suspense-Fallback automatisch pro Route — Datei `loading.tsx` neben
+  `page.tsx` genügt (so bei `/shows/[id]`). Weg A gibt mehr Kontrolle
+  (mehrere Suspense-Grenzen pro Seite, Fallback-Platzierung frei), Weg B
+  ist eine Zeile weniger Code.
+- **Fehler (`error.tsx`)**: Error Boundaries sind immer Client Components
+  (`"use client"`). Die Datei fängt Fehler, die im eigenen Segment geworfen
+  werden (nicht die eines Geschwister-Layouts) und bekommt `error` und
+  `reset` als Props gratis; `reset()` versucht das Segment neu. In
+  `[id]/page.tsx` wird ehrlich unterschieden: HTTP 404 → `notFound()`,
+  alles andere nicht-ok → `throw` → `error.tsx`.
+- **Nicht gefunden (`not-found.tsx`)**: `notFound()` aus
+  `next/navigation` rendert die nächstgelegene `not-found.tsx`. Die
+  spezifischere (Segment `app/shows/[id]/not-found.tsx`) gewinnt vor der
+  globalen (`app/not-found.tsx`); Letztere faengt alle URLs ohne
+  passende Route, z. B. `/gibtsnicht`. Test-URLs: `/shows/999999`
+  (404 von TVMaze) und `/gibtsnicht` (keine Route).
