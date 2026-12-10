@@ -22,9 +22,16 @@ export default async function ShowDetail({
   const { id } = await params;
   const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
 
-  // notFound() rendert app/shows/[id]/not-found.tsx (Bonus-Aufgabe)
-  if (!res.ok) {
+  // Aufgabe 2+3: ehrliche Fehlerbehandlung in zwei Faechern:
+  // Ein 404 von TVMaze heisst "gibt es nicht" -> notFound() rendert
+  // app/shows/[id]/not-found.tsx.
+  if (res.status === 404) {
     notFound();
+  }
+  // Alles andere, was nicht ok ist, ist ein echter Fehler ->
+  // faengt app/shows/[id]/error.tsx (Error Boundary, Weg B).
+  if (!res.ok) {
+    throw new Error(`TVMaze antwortete mit ${res.status}`);
   }
 
   const show: Show = await res.json();
