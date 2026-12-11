@@ -1,9 +1,14 @@
 import Link from "next/link";
 
+// Parallele Route: der @modal-Slot liegt im selben Segment wie
+// page.tsx; das Layout bekommt ihn als zusätzliche Prop und rendert
+// ihn N benben den Seiteninhalt (Overlay darüber).
 export default function ShowsLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  modal: React.ReactNode;
 }) {
   return (
     <section className="flex flex-1 flex-col">
@@ -17,6 +22,7 @@ export default function ShowsLayout({
         </Link>
       </nav>
       {children}
+      {modal}
     </section>
   );
 }
