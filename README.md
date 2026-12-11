@@ -94,3 +94,13 @@ dateibasierte Special Files bzw. React-Principle abgebildet:
   globalen (`app/not-found.tsx`); Letztere faengt alle URLs ohne
   passende Route, z. B. `/gibtsnicht`. Test-URLs: `/shows/999999`
   (404 von TVMaze) und `/gibtsnicht` (keine Route).
+- **Parallel Routes / Intercepting Routes (Bonus 11.12.)**: der
+  benannte Slot `app/shows/@modal/` wird vom `shows`-Layout als Prop
+  `modal` bekommen; `@modal/default.tsx` rendert `null` (Direktaufruf/
+  Reload = volle Seite), `@modal/(.)[id]/page.tsx` fängt
+  `/shows/[id]` nur bei clientseitiger Navigation ab → Modal über der
+  Liste. Schließen per `router.back()` (Historie bleibt erhalten); weil
+  der Slot unter `cacheComponents` beim History-Zurück gemountet bleibt,
+  hängt die Sichtbarkeit des Overlays zusätzlich an `usePathname()`.
+  Einblenden via Tailwind-`starting:`-Variante + `motion-reduce:`;
+  Escape schließt per `keydown`-Listener.
