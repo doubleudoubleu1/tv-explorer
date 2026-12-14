@@ -1,0 +1,13 @@
+-- Schema der Watchlist für Neon (Serverless-Postgres).
+-- Ausführen im SQL-Editor der Neon-Konsole (oder via psql):
+--
+--   CREATE TABLE watchlist (
+--     id SERIAL PRIMARY KEY,
+--     name TEXT NOT NULL UNIQUE,   -- Bonus: keine Duplikate
+--     show_id INTEGER              -- Bonus: Link von der Watchlist
+--   );                            -- auf /shows/[id]
+--
+-- Der Connection-String (pooled) steht in .env.local als DATABASE_URL
+-- und wird in Vercel als Environment Variable gesetzt — beidentseits
+-- derselbe String, damit lokale Dev- und deployte App dieselbe Zeile
+-- sehen.
