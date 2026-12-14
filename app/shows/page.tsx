@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Search from "./Search";
 import ShowList from "./ShowList";
-import { watchlist } from "./watchlist-store";
+import { getWatchlist } from "./watchlist-store";
 
 // Live-Daten von TVMaze: diese Route darf blocken (kein Prerender-Zwang)
 export const instant = false;
@@ -13,6 +13,7 @@ export default async function ShowsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams; // ?q=breaking — searchParams ist ein Promise -> await
+  const wl = await getWatchlist(); // Neon: Watchlist-Footer aus der DB
 
   return (
     <>
@@ -26,7 +27,7 @@ export default async function ShowsPage({
         <ShowList q={q} />
       </Suspense>
       <p className="px-6 pb-6 text-sm text-neutral-600">
-        Watchlist: {watchlist.join(", ") || "empty"}
+        Watchlist: {wl.map((e) => e.name).join(", ") || "empty"}
       </p>
     </>
   );

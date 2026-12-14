@@ -50,8 +50,9 @@ export default async function ShowList({ q }: { q?: string }) {
             </Link>
             <div className="mt-auto flex items-center gap-2">
               {/* Server Action direkt aus dem Formular — ohne eigene API-Route.
-                  .bind(null, show.name) legt pro Karte den Serienneamen fest. */}
-              <form action={addToWatchlist.bind(null, show.name)}>
+                  .bind(null, show.name, show.id) legt pro Karte den
+                  Serienneamen und die ID fest. */}
+              <form action={addToWatchlist.bind(null, show.name, show.id)}>
                 <button
                   type="submit"
                   className="rounded border px-2 py-1 text-sm hover:bg-neutral-100"
