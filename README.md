@@ -104,3 +104,16 @@ dateibasierte Special Files bzw. React-Principle abgebildet:
   hängt die Sichtbarkeit des Overlays zusätzlich an `usePathname()`.
   Einblenden via Tailwind-`starting:`-Variante + `motion-reduce:`;
   Escape schließt per `keydown`-Listener.
+- **Echte Datenbank (Neon, Tag 20)**: `watchlist-store.ts` spricht rohes
+  SQL über `@neondatabase/serverless` — keine ORM-Schicht. `${...}`-Werte
+  werden parametrisiert eingesetzt (injection-sicher); `as string` ist eine
+  Typescript-Zusage, keine Laufzeit-Transformation. `UNIQUE` auf `name` plus
+  `ON CONFLICT DO NOTHING` verhindert Duplikate; `show_id` (Bonus) verlinkt
+  Watchlist-Einträge direkt auf `/shows/[id]`; ein `removeFromWatchlist`
+  (DELETE … WHERE name = ${name}) mit Button pro Eintrag entfernt sie wieder.
+  `connection()` + `instant = false` halten die Route dynamisch, sonst
+  prerendert der Build die DB-Seite und crasht.
+- **Deployment (Vercel, Tag 20)**: `DATABASE_URL` liegt in `.env.local`
+  (gitignoret, Secret) und muss als Environment Variable in Vercel gesetzt
+  werden — derselbe String bedient lokal und deployte App; Vercel erreicht
+  den Laptop nicht, darum keine lokale Docker-DB als Single Source.
