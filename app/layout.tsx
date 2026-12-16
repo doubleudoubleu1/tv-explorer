@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import NavLink from "./NavLink";
 import RandomButton from "./RandomButton";
+import AuthStatus from "./components/AuthStatus";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,6 +38,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <NavLink href="/shows">Shows</NavLink>
             <RandomButton />
           </nav>
+          {/* Login-Status rechts im Header (Session serverseitig).
+              Suspense-Grenze: die Session ist pro Request dynamisch;
+              die Grenze hält die Seiten prerenderfähig (PPR), statt
+              den Build je Seite vor das Prerendering zu stellen. */}
+          <div className="ml-auto">
+            <Suspense fallback={null}>
+              <AuthStatus />
+            </Suspense>
+          </div>
         </header>
         {children}
       </body>

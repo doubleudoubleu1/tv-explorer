@@ -1,5 +1,9 @@
 import Link from "next/link";
 
+// Der Header liest pro Request die Session (AuthStatus) → auch die
+// globale 404-Seite darf blocken statt zu prerendern (Konvention).
+export const instant = false;
+
 // Aufgabe 3, Teil A: globale not-found.tsx — Next rendert diese Datei
 // für jede URL ohne passende Route, z. B. /gibtsnicht.
 // Existiert zusätzlich eine not-found.tsx im Segment app/shows/[id],
