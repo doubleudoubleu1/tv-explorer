@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { removeFromWatchlist } from "../actions";
+import { currentUserId, removeFromWatchlist } from "../actions";
 import { getWatchlist, likes } from "../watchlist-store";
 
 // Konkrete Route gewinnt vor dynamischer: /shows/watchlist landet hier.
@@ -13,11 +14,15 @@ import { getWatchlist, likes } from "../watchlist-store";
 export const instant = false;
 
 export default async function WatchlistPage() {
+  // Guard der Aufgabe 3: ohne Login geht es zur Login-Seite.
+  const userId = await currentUserId();
+  if (!userId) redirect("/login");
+
   // connection() sagt Next: bei jedem Request rendern, nicht prerendern
   // (das Signal fehlte, als die Seite noch den RAM-Speicher las und der
   // Build die Seite statisch zu prerenderen versuchte).
   await connection();
-  const entries = await getWatchlist();
+  const entries = await getWatchlist(userId);
 
   return (
     <main className="flex flex-1 flex-col items-center gap-4 p-8 text-center">
