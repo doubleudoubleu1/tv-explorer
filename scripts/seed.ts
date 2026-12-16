@@ -10,22 +10,9 @@
 // Additiv (ON CONFLICT DO NOTHING), kein TRUNCATE: ein erneuter Deploy
 // räumt keine lokalen Testdaten vom geteilten Branch weg.
 import { neon } from "@neondatabase/serverless";
-import { readFileSync } from "node:fs";
+import { connectionString } from "../app/shows/watchlist-store";
 
 if (process.env.VERCEL_ENV === "production") process.exit(0); // nie auf Prod
-
-function connectionString(): string {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  // lokal lädt tsx .env.local nicht selbst — lesen und parsen
-  try {
-    const raw = readFileSync(`${process.cwd()}/.env.local`, "utf8");
-    const m = raw.match(/DATABASE_URL="?([^"\n]+)"?/);
-    if (m) return m[1];
-  } catch {
-    /* keine Datei */
-  }
-  throw new Error("DATABASE_URL fehlt — env setzen oder .env.local anlegen");
-}
 
 const SEED: [string, number][] = [
   ["Breaking Bad", 1],
