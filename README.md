@@ -117,3 +117,11 @@ dateibasierte Special Files bzw. React-Principle abgebildet:
   (gitignoret, Secret) und muss als Environment Variable in Vercel gesetzt
   werden — derselbe String bedient lokal und deployte App; Vercel erreicht
   den Laptop nicht, darum keine lokale Docker-DB als Single Source.
+- **Neon Branching & Preview pro PR (Tag 21)**: Mit der Neon-Vercel-
+  Integration legt jeder Preview-Deploy einen eigenen Neon-Branch an; die
+  Preview-`DATABASE_URL` zeigt darauf, Production (`main`) bleibt auf dem
+  Prod-Branch. Lokale `.env.local` auf den Branch-String setzen und `npm run
+  dev` läuft auf derselben isolierten DB wie die Preview. `scripts/seed.ts`
+  (`npm run seed`, tsx) ist additiv (`ON CONFLICT DO NOTHING`) und guarded
+  über `VERCEL_ENV === "production"`; Vercel-Build-Command:
+  `npm run seed && next build`.

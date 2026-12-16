@@ -22,6 +22,10 @@ export default async function WatchlistPage() {
   return (
     <main className="flex flex-1 flex-col items-center gap-4 p-8 text-center">
       <h1 className="text-2xl font-semibold">Watchlist</h1>
+      {/* Feature-Branch: sichtbarer Zähler; die Zeilen kommen aus Neon */}
+      <p className="text-sm text-neutral-500">
+        {entries.length} {entries.length === 1 ? "Eintrag" : "Einträge"} · live aus Neon
+      </p>
       {entries.length ? (
         <ul className="w-full max-w-md space-y-2 text-left">
           {entries.map((entry) => (
@@ -55,7 +59,7 @@ export default async function WatchlistPage() {
           ))}
         </ul>
       ) : (
-        <p>empty</p>
+        <p>Noch nichts auf der Watchlist — auf /shows das ＋ klicken.</p>
       )}
       <Link href="/shows" className="underline">
         Zurück zur Liste
