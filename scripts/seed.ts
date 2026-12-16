@@ -42,6 +42,9 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("seed fehlgeschlagen:", err);
-  process.exit(1);
+  // Der Seed soll niemals einen Build töten (z. B. wenn auf Vercel noch
+  // kein Preview-Branch existiert): laut warnen, Exit 0 — der nächste
+  // Deploy versucht es erneut (idempotent genug dafür).
+  console.warn("seed übersprungen:", err instanceof Error ? err.message : err);
+  process.exit(0);
 });
