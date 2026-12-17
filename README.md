@@ -125,3 +125,12 @@ dateibasierte Special Files bzw. React-Principle abgebildet:
   (`npm run seed`, tsx) ist additiv (`ON CONFLICT DO NOTHING`) und guarded
   über `VERCEL_ENV === "production"`; Vercel-Build-Command:
   `npm run seed && next build`.
+- **Login mit Neon Auth, Watchlist pro Nutzer (Tag 22)**: Managed Better
+  Auth über `@neondatabase/auth`: Server-Instanz (`lib/auth/server.ts`,
+  `createNeonAuth` mit `NEON_AUTH_BASE_URL` + `NEON_AUTH_COOKIE_SECRET`
+  aus `.env.local`), Client same-origin (`lib/auth/client.ts`), Catch-all-
+  Route `app/api/auth/[...path]/route.ts` (`auth.handler()`). Nutzer landen
+  automatisch im `neon_auth`-Schema. Watchlist pro Nutzer: `user_id`-Spalte
+  (Migration `db/migration-watchlist-user.sql`, einmalig von Hand), Lesen/
+  Schreiben filtert über `session.user.id`; Guard leitet ohne Session auf
+  `/login`. Header-Status zeigt Name + Logout.
